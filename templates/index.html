@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriSense AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+
+        input, select {
+            width: 80%;
+            padding: 8px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: #28a745;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        #result-section {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥗 NutriSense AI</h1>
+
+        <div id="input-section">
+            <input type="number" id="age" placeholder="Age" min="1" required>
+            
+            <select id="gender">
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+
+            <input type="number" id="weight" placeholder="Weight (kg)" min="1" required>
+            <input type="number" id="height" placeholder="Height (cm)" min="1" required>
+
+            <select id="activity">
+                <option value="">Select Activity Level</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+
+            <button id="submitBtn">Predict BMI & Recommendation</button>
+        </div>
+
+        <div id="result-section" style="display:none;">
+            <h2>Result</h2>
+            <p id="bmi-output"></p>
+            <p id="bmi-category"></p>
+            <p id="ai-recommendation"></p>
+            <button id="resetBtn">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const weight = document.getElementById('weight').value;
+            const height = document.getElementById('height').value;
+            const activity = document.getElementById('activity').value;
+
+            if (!age || !gender || !weight || !height || !activity) {
+                alert("Please fill in all fields!");
+                return;
+            }
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ age, gender, weight, height, activity })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                document.getElementById('bmi-output').textContent = `Your BMI: ${data.bmi}`;
+                document.getElementById('bmi-category').textContent = `Category: ${data.category}`;
+                document.getElementById('ai-recommendation').textContent = `AI Recommendation: ${data.predicted_target}`;
+
+                document.getElementById('input-section').style.display = 'none';
+                document.getElementById('result-section').style.display = 'block';
+            } catch (err) {
+                alert("Server error. Please try again.");
+                console.error(err);
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('age').value = "";
+            document.getElementById('gender').value = "";
+            document.getElementById('weight').value = "";
+            document.getElementById('height').value = "";
+            document.getElementById('activity').value = "";
+            document.getElementById('input-section').style.display = 'block';
+            document.getElementById('result-section').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
